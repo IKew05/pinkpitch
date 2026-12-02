@@ -176,28 +176,8 @@ psql -U postgres -d pinkpitch -c "SELECT * FROM transactions; SELECT * FROM tran
 - **พิสูจน์ว่าสินค้ามาจาก SQL:** `UPDATE products SET price = 1999 WHERE id = 1;` แล้วรีเฟรชหน้า Products ราคาเปลี่ยนทันที
 - **พิสูจน์ว่าสมาชิกถูกบันทึก:** สมัครสมาชิกแล้วรัน `SELECT` ตารางข้างบน `hash` จะขึ้นต้นด้วย `$2a$`/`$2b$` (bcrypt) และข้อมูลยังอยู่หลังรีสตาร์ต Backend
 
-## 9) การทดสอบอัตโนมัติ
 
-### Backend (33 ข้อ ใช้ PostgreSQL จริง)
-
-ใช้ฐานข้อมูลแยกต่างหาก — **ชุดทดสอบจะ `DROP` และสร้างตารางใหม่ในฐานข้อมูลนั้น** โค้ดปฏิเสธถ้าชื่อฐานข้อมูลไม่มีคำว่า `test` และปฏิเสธการรันถ้าไม่ตั้ง `TEST_DATABASE_URL`
-
-```bash
-psql -U postgres -c "CREATE DATABASE pinkpitch_test;"
-cd server
-# macOS / Linux
-TEST_DATABASE_URL=postgresql://postgres:รหัสผ่าน@localhost:5432/pinkpitch_test JWT_SECRET=any-long-test-secret-0123456789abcdef npm test
-# Windows PowerShell
-$env:TEST_DATABASE_URL="postgresql://postgres:รหัสผ่าน@localhost:5432/pinkpitch_test"; $env:JWT_SECRET="any-long-test-secret-0123456789abcdef"; npm test
-```
-
-ครอบคลุม: สมัคร/อีเมลซ้ำ/hash, Login, สิทธิ์ Admin-Customer, CRUD สินค้า, ค้นหา/กรอง/แบ่งหน้า, ซื้อสินค้า, สต็อกลด/ไม่ติดลบ, ซื้อพร้อมกัน, Rollback เมื่อสต็อกไม่พอ, แยกประวัติการซื้อรายสมาชิก, Dashboard, Health (ฐานข้อมูลล่ม → 503), รีสตาร์ตเซิร์ฟเวอร์จริงแล้วข้อมูลยังอยู่ และ **ตรวจว่าทุก Endpoint ในโค้ดมีใน OpenAPI และในทางกลับกัน**
-
-## 10) ไม่มีโหมดข้อมูลจำลอง (Mock)
-
-เว็บอ่านและบันทึกข้อมูลผ่าน Backend ไปยัง PostgreSQL เท่านั้น ถ้าเรียก API ไม่ได้จะแสดง Error State ไม่สลับไปแสดงข้อมูลจำลอง (ถ้าไฟล์ `client/.env` เดิมของคุณยังมี `VITE_USE_MOCK_API` ลบบรรทัดนั้นทิ้งได้ ไม่มีผลแล้ว)
-
-## 11) ปัญหาที่พบบ่อย
+## 9) ปัญหาที่พบบ่อย
 
 | อาการ                                                                            | วิธีแก้                                                                                                                                    |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -212,11 +192,6 @@ $env:TEST_DATABASE_URL="postgresql://postgres:รหัสผ่าน@localhost
 | ชุดทดสอบไม่ยอมรัน                                                    | ตั้ง `TEST_DATABASE_URL` ให้ชี้ฐานข้อมูลทดสอบที่ชื่อมีคำว่า `test`                                      |
 | ต้องการเริ่มข้อมูลใหม่ทั้งหมด | ใน pgAdmin คลิกขวาที่ฐานข้อมูล → Delete แล้วสร้างฐานข้อมูลชื่อเดิมใหม่ จากนั้นเปิด Backend (สร้างตาราง + สินค้าให้อัตโนมัติ) แล้วรัน `npm run db:admin` (ข้อมูลเดิมทั้งหมดจะหายถาวร) |
 
-## เอกสารเพิ่มเติม
-
-- [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) — เอกสาร API ทุก Endpoint พร้อมตัวอย่าง curl (และ Swagger UI ที่ `/api-docs`)
-- [`docs/USER_MANUAL_TH.md`](docs/USER_MANUAL_TH.md) — คู่มือการใช้งานภาษาไทยสำหรับพิมพ์ส่งอาจารย์
-- [`docs/PRESENTATION_PLAN_TH.md`](docs/PRESENTATION_PLAN_TH.md) — แผนนำเสนอ 30 นาที แบ่งหน้าที่ 3–4 คน และคำถาม-คำตอบ
 
 ## ข้อจำกัดที่ควรทราบ
 
